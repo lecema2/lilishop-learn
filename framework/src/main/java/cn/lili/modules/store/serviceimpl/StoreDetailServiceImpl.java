@@ -188,7 +188,13 @@ public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, Store
 
     @Override
     public StoreBasicInfoVO getStoreBasicInfoDTO(String storeId) {
-        return this.baseMapper.getStoreBasicInfoDTO(storeId);
+        StoreBasicInfoVO vo = (StoreBasicInfoVO) cache.get(CachePrefix.STORE_BASIC_INFO.getPrefix() + storeId);
+        if (vo != null) return vo;
+        vo = this.baseMapper.getStoreBasicInfoDTO(storeId);
+        if (vo != null) {
+            cache.put(CachePrefix.STORE_BASIC_INFO.getPrefix() + storeId, vo, 1800L);
+        }
+        return vo;
     }
 
     @Override
@@ -268,6 +274,5 @@ public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, Store
      */
     private void removeCache(String storeId) {
         cache.remove(CachePrefix.STORE.getPrefix() + storeId);
+        cache.remove(CachePrefix.STORE_BASIC_INFO.getPrefix() + storeId);
     }
-
-}

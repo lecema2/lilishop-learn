@@ -1,6 +1,7 @@
 package cn.lili.controller.other;
 
 import cn.lili.common.enums.ResultUtil;
+import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.page.entity.dos.Article;
 import cn.lili.modules.page.entity.dto.ArticleSearchParams;
@@ -8,17 +9,20 @@ import cn.lili.modules.page.entity.vos.ArticleCategoryVO;
 import cn.lili.modules.page.entity.vos.ArticleVO;
 import cn.lili.modules.page.service.ArticleCategoryService;
 import cn.lili.modules.page.service.ArticleService;
+import cn.lili.rocketmq.RocketmqSendCallbackBuilder;
+import cn.lili.rocketmq.tags.OtherTagsEnum;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.NotNull;
+import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -31,6 +35,11 @@ import java.util.List;
 @RestController
 @RequestMapping("/buyer/other/article")
 public class ArticleBuyerController {
+
+    @Autowired
+    private RocketMQTemplate rocketMQTemplate;
+    @Autowired
+    private RocketmqCustomProperties rocketmqCustomProperties;
 
     /**
      * 文章
@@ -60,7 +69,10 @@ public class ArticleBuyerController {
     @Parameter(name = "id", description = "文章ID", required = true)
     @GetMapping("/get/{id}")
     public ResultMessage<Article> get(@NotNull(message = "文章ID") @PathVariable("id") String id) {
-        return ResultUtil.data(articleService.customGet(id));
+        Article article = articleService.customGet(id);
+        String destination = rocketmqCustomProperties.getOtherTopic() + ":" + OtherTagsEnum.ARTICLE_VIEW.name();
+        rocketMQTemplate.asyncSend(destination, id, RocketmqSendCallbackBuilder.commonCallback());
+        return ResultUtil.data(article);
     }
 
     @Operation(description = "通过类型获取文章")

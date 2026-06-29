@@ -2,6 +2,8 @@ package cn.lili.modules.page.serviceimpl;
 
 
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.cache.Cache;
+import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.BeanUtil;
@@ -18,6 +20,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -28,6 +31,10 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/18 11:40 上午
  */
+
+@Autowired
+private Cache cache;
+
 @Service
 public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> implements ArticleService {
 
@@ -59,6 +66,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         Article oldArticle = this.getById(article.getId());
         BeanUtil.copyProperties(article, oldArticle);
         this.updateById(oldArticle);
+        cache.remove(CachePrefix.ARTICLE.getPrefix() + article.getId())
         return oldArticle;
     }
 
@@ -74,7 +82,22 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
 
     @Override
     public Article customGet(String id) {
-        return this.getById(id);
+        // 先查缓存
+        Article article = cache.get(CachePrefix.ARTICLE.getPrefix() + id);
+        if (article != null) {
+            cache.incr("ARTICLE_VIEW_" + id);
+            return article;
+        }
+        // 缓存没命中，查数据库
+        article = this.getById(id);
+        if (article != null) {
+            // 写入缓存，过期时间 600 秒（10 分钟）
+            cache.put(CachePrefix.ARTICLE.getPrefix() + id, article, 600L);
+            cache.incr("ARTICLE_VIEW_" + id);
+        }
+        return article;
+
+
     }
 
     @Override

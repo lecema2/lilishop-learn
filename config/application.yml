@@ -1,4 +1,4 @@
-server:
+﻿server:
   servlet:
     context-path: /
 
@@ -25,9 +25,9 @@ spring:
   # Redis
   data:
     redis:
-      host: 192.168.31.100
-      port: 30379
-      password: lilishop
+      host: 127.0.0.1
+      port: 6379
+      password: ''
       # SpringBoot3兼容性：添加超时配置
       timeout: 10s
       # SpringBoot3兼容性：添加连接超时配置
@@ -54,9 +54,9 @@ spring:
       fail-on-empty-beans: false
 
   datasource:
-    url: jdbc:mysql://192.168.31.100:3306/lilishop?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://127.0.0.1:3306/lilishop?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
     username: root
-    password: lilishop
+    password: root
     driver-class-name: com.mysql.cj.jdbc.Driver
     type: com.alibaba.druid.pool.DruidDataSource
 
@@ -247,7 +247,7 @@ lili:
       after-sale-topic: lili_after_sale_topic
       after-sale-group: lili_after_sale_group
 rocketmq:
-  name-server: 192.168.31.100:9876
+  name-server: 127.0.0.1:9876
   isVIPChannel: false
   producer:
     group: lili_group
@@ -264,3 +264,4 @@ xxl:
       port: 8891
       logpath: ./xxl-job/executor
       logretentiondays: 7
+

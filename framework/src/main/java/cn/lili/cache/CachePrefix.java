@@ -12,6 +12,7 @@ import cn.lili.common.security.enums.UserEnums;
  * 2018/3/19
  */
 public enum CachePrefix {
+    STORE_BASIC_INFO,
 
 
     /**
@@ -78,6 +79,8 @@ public enum CachePrefix {
      * 验证码滑块源
      */
     VERIFICATION_IMAGE,
+
+    ARTICLE,
 
     /**
      * 快递平台
